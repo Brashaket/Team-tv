@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Digital Enablement Team Trivia</title>
+
+<!-- =====================================================================
+   PLAYER PAGE  (HOST THIS FILE and share its link)
+   - Upload this single file to any static host — GitHub Pages, tiiny.host,
+     or Netlify Drop — and share the resulting link with players anywhere.
+   - Players just open the link, type a name, and wait. No login, no install.
+   - Contains NO questions; players only see a question when the host starts
+     it, and never the answer until the host reveals it.
+   - The host runs team-trivia-host.html locally (do not upload that one).
+   - ROOM must match the host console file.
+   ===================================================================== -->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{ --gold:#fcd34d; --silver:#cbd5e1; --bronze:#b45309; --red:#f43f5e; --blue:#0ea5e9; --amber:#f59e0b; --green:#10b981; }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Bricolage Grotesque',system-ui,-apple-system,sans-serif;color:#fff;min-height:100vh;
+    background:radial-gradient(1200px 600px at 50% -10%, #2a1f5b 0%, #120f24 45%, #0a0814 100%);
+    -webkit-font-smoothing:antialiased;letter-spacing:-0.01em;}
+  .num{font-family:'Space Mono',ui-monospace,monospace;}
+  .wrap{max-width:640px;margin:0 auto;padding:20px 16px 48px;}
+  .card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:24px;padding:26px;box-shadow:0 24px 60px rgba(0,0,0,.4);}
+  h1.logo{font-size:54px;font-weight:800;line-height:1;letter-spacing:-.03em;}
+  h1.logo span,.accent{color:var(--gold);}
+  .kicker{color:rgba(252,211,77,.85);font-size:11px;text-transform:uppercase;letter-spacing:.3em;font-family:'Space Mono',monospace;}
+  .sub{color:rgba(255,255,255,.7);margin-top:12px;}
+  label.fld{font-family:'Space Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.18em;color:rgba(255,255,255,.5);}
+  input{width:100%;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:13px 16px;color:#fff;font-size:18px;font-family:inherit;outline:none;}
+  input:focus{border-color:var(--gold);}
+  input::placeholder{color:rgba(255,255,255,.3);}
+  .row{display:flex;gap:8px;align-items:center;}
+  button{font-family:inherit;cursor:pointer;border:none;border-radius:16px;font-weight:800;transition:transform .08s, filter .15s, background .15s;}
+  button:active{transform:scale(.96);}
+  .btn-primary{background:var(--gold);color:#1a1626;font-size:18px;padding:13px 22px;}
+  .btn-primary:hover{filter:brightness(1.06);}
+  .chip{display:inline-block;background:rgba(255,255,255,.1);border-radius:999px;padding:5px 13px;font-size:14px;}
+  .chip.me{background:var(--gold);color:#1a1626;font-weight:800;}
+  .err{color:#fda4af;font-size:14px;margin-top:8px;}
+  .info{color:#7dd3fc;font-size:14px;margin-top:8px;}
+  .muted{color:rgba(255,255,255,.4);}
+  .topbar{display:flex;align-items:center;justify-content:space-between;}
+  .name{background:rgba(255,255,255,.1);border-radius:999px;padding:5px 13px;font-size:14px;}
+  .pill{font-family:'Space Mono',monospace;background:rgba(255,255,255,.1);border-radius:999px;padding:4px 13px;font-size:14px;}
+  .pill.hot{background:var(--red);}
+  .conn{display:inline-flex;align-items:center;gap:7px;font-family:'Space Mono',monospace;font-size:12px;color:rgba(255,255,255,.6);}
+  .dot{width:9px;height:9px;border-radius:50%;background:#64748b;}
+  .dot.on{background:#34d399;box-shadow:0 0 10px #34d399;} .dot.off{background:#f43f5e;box-shadow:0 0 10px #f43f5e;} .dot.warn{background:#f59e0b;box-shadow:0 0 10px #f59e0b;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  @media (max-width:520px){.grid2.answers{grid-template-columns:1fr;}}
+  .answer{display:flex;align-items:center;gap:12px;text-align:left;color:#fff;font-size:18px;font-weight:700;padding:20px;border-radius:18px;}
+  .answer .shape{font-size:20px;opacity:.85;}
+  .answer:disabled{cursor:default;}
+  .answer.dim{opacity:.4;} .answer.sel{box-shadow:0 0 0 4px rgba(255,255,255,.6) inset;}
+  .a0{background:var(--red);} .a1{background:var(--blue);} .a2{background:var(--amber);} .a3{background:var(--green);}
+  .answer:not(:disabled):hover{filter:brightness(1.1);}
+  .correct{display:flex;align-items:center;gap:12px;background:var(--green);border-radius:18px;padding:16px 20px;font-size:18px;font-weight:800;margin-top:16px;}
+  .medal{border-radius:18px;padding:16px;text-align:center;border:1px solid rgba(255,255,255,.25);}
+  .medal.gold{background:linear-gradient(180deg,rgba(252,211,77,.28),transparent);}
+  .medal.silver{background:linear-gradient(180deg,rgba(203,213,225,.2),transparent);}
+  .medal .lbl{font-family:'Space Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.18em;color:rgba(255,255,255,.6);}
+  .medal .who{font-size:20px;font-weight:800;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .board{background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:12px;margin-top:16px;}
+  .board .hd{font-family:'Space Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.18em;color:rgba(255,255,255,.4);margin-bottom:6px;}
+  .lbrow{display:flex;align-items:center;justify-content:space-between;padding:7px 8px;border-radius:10px;}
+  .lbrow.me{background:rgba(252,211,77,.15);}
+  .lbrow .pos{font-family:'Space Mono',monospace;color:rgba(255,255,255,.5);margin-right:10px;}
+  .lbrow .pts{font-family:'Space Mono',monospace;font-weight:700;color:var(--gold);}
+  .podium{display:flex;align-items:flex-end;justify-content:center;gap:12px;margin-top:24px;}
+  .col{width:96px;display:flex;flex-direction:column;align-items:center;}
+  .col .emoji{font-size:30px;} .col .pn{font-size:14px;font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:4px;}
+  .bar{width:100%;border-radius:12px 12px 0 0;display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-weight:700;font-size:18px;color:#1a1626;}
+  .bar.g{background:var(--gold);} .bar.s{background:var(--silver);} .bar.b{background:var(--bronze);color:#fff;}
+  .table{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:22px;padding:14px;margin-top:24px;}
+  .trow{display:grid;grid-template-columns:32px 1fr 64px 70px;align-items:center;padding:8px;border-radius:12px;}
+  .trow.me{background:rgba(252,211,77,.15);}
+  .thead{font-family:'Space Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:rgba(255,255,255,.4);}
+  .center{text-align:center;} .right{text-align:right;}
+  @keyframes pop{0%{transform:scale(.85);opacity:0}100%{transform:scale(1);opacity:1}}
+  .pop{animation:pop .35s cubic-bezier(.2,.9,.3,1.2) both;}
+  .lockicon{font-size:40px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><p class="muted" style="padding:30px">Loading…</p></div>
+<script>
+const ROOM = "det-trivia-rk7t9q";   /* must match the host file */
+const BROKER = "wss://broker.emqx.io:8084/mqtt";
+// const BROKER = "wss://broker.hivemq.com:8884/mqtt";
+// const BROKER = "wss://test.mosquitto.org:8081/mqtt";
+const TBASE = "det/"+ROOM;
+const MAX_PLAYERS=21, TIMER_SECONDS=15;
+const SHAPES=["▲","◆","●","■"];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+let ME="", joined=false, err="", connected=false;
+let MY={q:-1, choice:null};
+let nameDraft="", lastSig="", lockedPainted=false;
+const PINGID=Math.random().toString(36).slice(2,8); let roundTrip=false;
+let client=null;
+let V = { phase:null, q:0, qStart:0, host:"", total:20, players:[], scores:{}, question:null, result:null };
+
+function publish(sub,obj){ try{ if(client) client.publish(TBASE+"/"+sub, JSON.stringify(obj), {qos:0}); }catch(e){} }
+function connect(){
+  try{ client=mqtt.connect(BROKER,{clientId:"det_p_"+Math.random().toString(16).slice(2,10),clean:true,reconnectPeriod:2500,connectTimeout:8000,keepalive:30}); }
+  catch(e){ libError("Couldn't start the relay connection."); return; }
+  client.on("connect",()=>{ connected=true; client.subscribe(TBASE+"/#"); publish("msg",{t:"ping",id:PINGID}); if(joined) publish("msg",{t:"join",name:ME}); paint(true); });
+  client.on("close",()=>{ connected=false; roundTrip=false; paint(true); });
+  client.on("offline",()=>{ connected=false; roundTrip=false; paint(true); });
+  client.on("error",()=>{});
+  client.on("message",(topic,payload)=>{ let m; try{m=JSON.parse(payload.toString());}catch(e){return;}
+    if(topic.endsWith("/state")) adopt(m);
+    else if(topic.endsWith("/msg")){ if(m.t==="ping" && m.id===PINGID){ if(!roundTrip){ roundTrip=true; paint(true); } } }
+  });
+}
+function adopt(m){
+  if(V.phase!==null && (m.q!==V.q || m.phase!==V.phase)){ if(m.q!==V.q){ MY={q:m.q, choice:null}; } lockedPainted=false; }
+  V={ phase:m.phase, q:m.q||0, qStart:m.qStart||0, host:m.host||"", total:m.total||20,
+      players:m.players||[], scores:m.scores||{}, question:m.question||null, result:m.result||null };
+  if(joined && !V.players.includes(ME)) publish("msg",{t:"join", name:ME});
+  paint();
+}
+
+function join(){
+  const inp=document.getElementById("nameInput"); const n=(inp?inp.value:"").trim().slice(0,20);
+  if(!n){ err="Enter a name to join."; paint(true); return; }
+  if((V.players||[]).includes(n)){ err="That name is taken — pick another."; paint(true); return; }
+  if((V.players||[]).length>=MAX_PLAYERS){ err="Game is full (21 players)."; paint(true); return; }
+  ME=n; joined=true; err=""; publish("msg",{t:"join",name:ME}); paint(true);
+}
+function submit(i){
+  if(V.phase!=="question") return;
+  if(remaining()<=0 || (MY.q===V.q && MY.choice!==null)) return;
+  MY={q:V.q, choice:i}; publish("msg",{t:"answer", q:V.q, name:ME, choice:i}); paint(true);
+}
+function remaining(){ if(V.phase!=="question")return 0; return Math.max(0,Math.ceil((V.qStart+TIMER_SECONDS*1000-Date.now())/1000)); }
+function leaderboard(){ const sm=V.scores||{}; return (V.players||[]).map(n=>sm[n]||{name:n,score:0,firsts:0,seconds:0,correct:0}).sort((a,b)=>b.score-a.score||b.firsts-a.firsts||b.seconds-a.seconds); }
+function connDot(){ let cls="off",txt="Connecting…"; if(connected&&roundTrip){cls="on";txt="Live";} else if(connected){cls="warn";txt="No signal";} return `<span class="conn"><span class="dot ${cls}"></span>${txt}</span>`; }
+
+setInterval(()=>{ updateTimer(); }, 250);
+setInterval(()=>{ if(connected && !roundTrip) publish("msg",{t:"ping",id:PINGID}); }, 3000);
+
+function sig(){
+  return [V.phase, V.q, V.question&&V.question.text, (V.players||[]).length,
+          JSON.stringify(V.scores||{}), MY.q+":"+MY.choice, connected, roundTrip,
+          V.result?JSON.stringify(V.result):"", joined?("y:"+ME):"n", err].join("§");
+}
+function paint(force){ const s=sig(); if(!force && s===lastSig) return; lastSig=s; draw(); }
+function draw(){
+  const app=document.getElementById("app");
+  const wasFocused = document.activeElement && document.activeElement.id==="nameInput";
+  if(!joined){ app.innerHTML=joinScreen();
+    const i=document.getElementById("nameInput");
+    if(i){ i.onkeydown=e=>{if(e.key==="Enter")join();}; if(wasFocused){ const v=i.value; i.focus(); i.value=""; i.value=v; } }
+    return; }
+  if(!V.phase || V.phase==="lobby"){ app.innerHTML=waitScreen(); return; }
+  if(V.phase==="question"){ app.innerHTML=questionScreen(); return; }
+  if(V.phase==="reveal"){ app.innerHTML=revealScreen(); return; }
+  if(V.phase==="finished"){ app.innerHTML=finishedScreen(); return; }
+  app.innerHTML=`<p class="muted">Syncing…</p>`;
+}
+function updateTimer(){
+  if(V.phase!=="question") return;
+  const el=document.getElementById("timer"); if(!el) return;
+  const rem=remaining(), mine=(MY.q===V.q && MY.choice!==null);
+  el.textContent=rem+"s"; el.classList.toggle("hot", rem<=5);
+  if(rem<=0 && !mine && !lockedPainted){ lockedPainted=true; paint(true); }
+}
+function topbar(){
+  return `<div class="topbar">
+    <div><div class="num" style="font-size:9px;letter-spacing:.18em;color:rgba(252,211,77,.85);text-transform:uppercase">Digital Enablement</div>
+    <div class="logo" style="font-size:20px;line-height:1">Team<span>Trivia</span></div></div>
+    <div class="row">${connDot()}<span class="name">${esc(ME)}</span></div></div>`;
+}
+function joinScreen(){
+  const ps=V.players||[];
+  return `<div class="card pop">
+    <div style="display:flex;justify-content:space-between;align-items:center"><div class="kicker">Remote · no login</div>${connDot()}</div>
+    <div style="font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1;margin-bottom:2px;margin-top:6px">Digital Enablement</div>
+    <h1 class="logo">Team<span>Trivia</span></h1>
+    <p class="sub">Enter your name and wait for the host to start. Be first to answer correctly to grab the medals. 🥇🥈</p>
+    <div style="margin-top:22px">
+      <label class="fld">Your name</label>
+      <div class="row" style="margin-top:8px">
+        <input id="nameInput" maxlength="20" placeholder="e.g. Priya" value="${esc(nameDraft)}" oninput="nameDraft=this.value" />
+        <button class="btn-primary" onclick="join()">Join</button>
+      </div>
+      ${err?`<p class="err">${esc(err)}</p>`:""}
+      ${!connected?`<p class="info">Connecting…</p>`:(!roundTrip?`<p class="err">Connected, but messages aren't getting through — your network may block the relay. Try Chrome, or another network.</p>`:"")}
+    </div>
+    <div class="board" style="margin-top:22px">
+      <div style="display:flex;justify-content:space-between"><span class="hd">In the room</span><span class="num accent" style="font-size:13px">${ps.length}/${MAX_PLAYERS}</span></div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
+        ${ps.length?ps.map(p=>`<span class="chip">${esc(p)}</span>`).join(""):`<span class="muted" style="font-size:14px">Waiting for players…</span>`}
+      </div>
+    </div>
+  </div>`;
+}
+function waitScreen(){
+  const ps=V.players||[];
+  return `${topbar()}
+  <div class="card pop center" style="margin-top:16px">
+    <div class="lockicon">🔒</div>
+    <h1 style="font-size:28px;font-weight:800;margin-top:6px">Waiting for the host</h1>
+    <p class="sub">The questions are hidden until the host starts the game — no peeking! 😄</p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px">
+      ${ps.map(p=>`<span class="chip ${p===ME?"me":""}">${esc(p)}</span>`).join("")}
+    </div>
+    <p class="muted" style="margin-top:14px;font-size:12px">${ps.length} player${ps.length===1?"":"s"} in the room</p>
+  </div>`;
+}
+function questionScreen(){
+  const Q=V.question; if(!Q){ return `${topbar()}<div class="card pop center" style="margin-top:16px"><p class="sub">Loading the question…</p></div>`; }
+  const rem=remaining(), mine=MY.q===V.q && MY.choice!==null, locked=rem<=0||mine;
+  const opts=(Q.options||[]).map((o,i)=>{ const sel=mine&&MY.choice===i, dim=locked&&!sel;
+    return `<button class="answer a${i} ${sel?"sel":""} ${dim?"dim":""}" ${locked?"disabled":""} onclick="submit(${i})"><span class="shape">${SHAPES[i]}</span><span>${esc(o)}</span></button>`; }).join("");
+  return `${topbar()}
+  <div class="row" style="justify-content:space-between;margin-top:16px">
+    <span class="pill">Q ${V.q+1}/${V.total}</span>
+    <span id="timer" class="pill ${rem<=5?"hot":""}" style="font-size:18px;font-weight:700">${rem}s</span>
+    <span class="pill">${(V.players||[]).length} players</span></div>
+  <div class="card pop" style="margin-top:16px;padding:24px"><h2 style="font-size:26px;font-weight:700;line-height:1.25">${esc(Q.text)}</h2></div>
+  <div class="grid2 answers" style="margin-top:16px">${opts}</div>
+  <p class="center" style="margin-top:16px;color:rgba(255,255,255,.6);font-size:14px">
+    ${mine?"✓ Answer locked in — waiting for everyone else…":rem<=0?"Time's up!":"Tap your answer — speed counts!"}</p>`;
+}
+function revealScreen(){
+  const Q=V.question||{options:[]}, r=V.result||{};
+  const myCorrect=MY.q===V.q && MY.choice===r.correct;
+  return `${topbar()}
+  <div class="row" style="justify-content:space-between;margin-top:16px">
+    <span class="pill">Q ${V.q+1}/${V.total}</span><span class="pill">${r.total||0} answered</span></div>
+  <div class="card pop" style="margin-top:16px;padding:24px">
+    <h2 style="font-size:21px;font-weight:700;line-height:1.3">${esc(Q.text||"")}</h2>
+    <div class="correct">✓ <span>${esc((Q.options||[])[r.correct]||"")}</span></div>
+    ${MY.q===V.q&&MY.choice!==null?`<p style="margin-top:12px;font-size:14px;color:${myCorrect?"#6ee7b7":"#fda4af"}">${myCorrect?"Nice — you got it right!":"You picked \""+esc((Q.options||[])[MY.choice]||"")+"\"."}</p>`:""}
+  </div>
+  <div class="grid2" style="margin-top:16px">
+    <div class="medal gold pop"><div class="lbl">🥇 First</div><div class="who">${r.firstName?esc(r.firstName):"—"}</div><div class="num accent">${r.firstName?"+5":"no one"}</div></div>
+    <div class="medal silver pop"><div class="lbl">🥈 Second</div><div class="who">${r.secondName?esc(r.secondName):"—"}</div><div class="num accent">${r.secondName?"+2":"no one"}</div></div>
+  </div>
+  <div class="board"><div class="hd">Leaderboard</div>
+    ${leaderboard().slice(0,5).map((p,i)=>`<div class="lbrow ${p.name===ME?"me":""}"><span><span class="pos">${i+1}</span>${esc(p.name)}</span><span class="pts">${p.score}</span></div>`).join("")}</div>
+  <p class="center muted" style="margin-top:16px;font-size:14px">Waiting for the host to continue…</p>`;
+}
+function finishedScreen(){
+  const lb=leaderboard(), pod=lb.slice(0,3);
+  const col=(rank,p,cls)=>p?`<div class="col pop"><div class="emoji">${rank===1?"🥇":rank===2?"🥈":"🥉"}</div>
+    <div class="pn">${esc(p.name)}${p.name===ME?' <span class="accent">★</span>':""}</div>
+    <div class="bar ${cls}" style="height:${rank===1?128:rank===2?96:64}px">${p.score}</div></div>`:"";
+  return `${topbar()}
+  <div class="center pop" style="margin-top:16px"><div class="kicker">Game over</div><h1 style="font-size:38px;font-weight:800">Final results 🏆</h1></div>
+  <div class="podium">${col(2,pod[1],"s")}${col(1,pod[0],"g")}${col(3,pod[2],"b")}</div>
+  <div class="table">
+    <div class="trow thead"><span>#</span><span>Player</span><span class="center">🥇/🥈</span><span class="right">Points</span></div>
+    ${lb.map((p,i)=>`<div class="trow ${p.name===ME?"me":""}"><span class="num muted">${i+1}</span>
+      <span style="font-weight:600">${esc(p.name)}${p.name===ME?' <span class="accent" style="font-size:11px">(you)</span>':""}</span>
+      <span class="num center muted">${p.firsts}/${p.seconds}</span>
+      <span class="num right accent" style="font-weight:700;font-size:18px">${p.score}</span></div>`).join("")}
+  </div>
+  <p class="center muted" style="margin-top:12px;font-size:12px">Points shown · 🥇 firsts / 🥈 seconds earned.</p>`;
+}
+
+function libError(msg){ document.getElementById("app").innerHTML=`<div class="card" style="margin-top:30px"><h1 class="logo" style="font-size:28px">Can't load the game</h1><p class="sub">${esc(msg||"")} Your network may be blocking the code library. Try a different browser or network.</p></div>`; }
+
+const CDNS=["https://cdn.jsdelivr.net/npm/mqtt@5/dist/mqtt.min.js","https://unpkg.com/mqtt@5/dist/mqtt.min.js","https://cdnjs.cloudflare.com/ajax/libs/mqtt/5.10.1/mqtt.min.js"];
+function loadMqtt(i){
+  if(typeof mqtt!=="undefined"){ connect(); paint(true); return; }
+  if(i>=CDNS.length){ libError("Couldn't download the relay library from any source."); return; }
+  const s=document.createElement("script"); s.src=CDNS[i];
+  s.onload=()=>{ if(typeof mqtt!=="undefined"){ connect(); paint(true); } else loadMqtt(i+1); };
+  s.onerror=()=>loadMqtt(i+1);
+  document.head.appendChild(s);
+}
+loadMqtt(0);
+</script>
+</body>
+</html>
